@@ -1,0 +1,2 @@
+Hello from Client One!
+Unix domain SOCKET, task 30: aBcDeF 123.

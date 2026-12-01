@@ -2,11 +2,28 @@
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <termios.h>
 #include <unistd.h>
+
+static struct termios orig_termios;
+
+static void reset_terminal_mode(void) {
+    tcsetattr(STDIN_FILENO, TCSANOW, &orig_termios);
+}
 
 int main(void) {
     sigset_t signals;
     unsigned long long count = 0;
+
+    if (isatty(STDIN_FILENO)) {
+        if (tcgetattr(STDIN_FILENO, &orig_termios) == 0) {
+            struct termios raw = orig_termios;
+            raw.c_lflag &= ~0001000;
+            if (tcsetattr(STDIN_FILENO, TCSANOW, &raw) == 0) {
+                atexit(reset_terminal_mode);
+            }
+        }
+    }
 
     sigemptyset(&signals);
     sigaddset(&signals, SIGINT);
@@ -31,7 +48,7 @@ int main(void) {
             return EXIT_FAILURE;
         }
         if (number == SIGQUIT) {
-            printf("\nBeeps: %lu\n", count);
+            printf("\nBeeps: %llu\n", count);
             break;
         }
         putchar('\a');
