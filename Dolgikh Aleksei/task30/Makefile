@@ -4,11 +4,11 @@ LDLIBS =
 
 all: server client
 
-server: server.c server.h io.h
-	$(CC) $(CFLAGS) server.c -o server $(LDLIBS)
+server: server.c io.h
+	$(CC) $(CFLAGS) server.c -o server 
 
 client: client.c io.h
-	$(CC) $(CFLAGS) client.c -o client $(LDLIBS)
+	$(CC) $(CFLAGS) client.c -o client
 
 clean:
 	rm -f server client

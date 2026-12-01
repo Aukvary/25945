@@ -1,10 +1,9 @@
-#ifndef SOCKET_IO_H
-#define SOCKET_IO_H
+#pragma once
 
 #include <errno.h>
 #include <unistd.h>
 
-#define DEFAULT_SOCKET "/tmp/fadeenko.sock"
+#define DEFAULT_SOCKET "/tmp/top-server.sock"
 
 static int write_all(int fd, const char* buffer, size_t length) {
     while (length != 0) {
@@ -19,5 +18,3 @@ static int write_all(int fd, const char* buffer, size_t length) {
     }
     return 0;
 }
-
-#endif

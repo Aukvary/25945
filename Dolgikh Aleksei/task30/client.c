@@ -13,7 +13,8 @@ int main(int argc, char* argv[]) {
     struct sigaction action = {0};
     const char* path = argc >= 2 ? argv[1] : DEFAULT_SOCKET;
     int input = STDIN_FILENO;
-    int fd, result = EXIT_SUCCESS;
+    int fd;
+    int result = EXIT_SUCCESS;
     char buffer[4096];
     ssize_t bytes;
 
@@ -21,6 +22,7 @@ int main(int argc, char* argv[]) {
         fprintf(stderr, "Usage: %s [socket_path [file]]\n", argv[0]);
         return EXIT_FAILURE;
     }
+
     if (argc == 3) {
         input = open(argv[2], O_RDONLY);
         if (input == -1) {
@@ -28,17 +30,21 @@ int main(int argc, char* argv[]) {
             return EXIT_FAILURE;
         }
     }
+
     action.sa_handler = SIG_IGN;
     sigemptyset(&action.sa_mask);
+
     if (sigaction(SIGPIPE, &action, NULL) == -1) {
         perror("sigaction");
         if (input != STDIN_FILENO)
             close(input);
         return EXIT_FAILURE;
     }
+
     address.sun_family = AF_UNIX;
     strcpy(address.sun_path, path);
     fd = socket(AF_UNIX, SOCK_STREAM, 0);
+
     if (fd == -1 ||
         connect(fd, (struct sockaddr*)&address, sizeof(address)) == -1) {
         perror(fd == -1 ? "socket" : "connect");
@@ -61,11 +67,14 @@ int main(int argc, char* argv[]) {
             break;
         }
     }
+
     if (bytes == -1) {
         perror("read input");
         result = EXIT_FAILURE;
     }
+
     close(fd);
+
     if (input != STDIN_FILENO)
         close(input);
     return result;
